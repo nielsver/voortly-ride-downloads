@@ -1,0 +1,130 @@
+name: Windows installer verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      asset:
+        description: Numeric release asset ID for the Windows installer
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 from the verified release build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'nielsver/voortly-ride-downloads' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      EXPECTED_SHA256: ${{ inputs.sha256 }}
+    steps:
+      - name: Fetch this project's Windows asset and check its identity
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_ID: ${{ inputs.asset }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ASSET_ID -cnotmatch '^[1-9][0-9]{0,18}$' -or $env:EXPECTED_SHA256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid release inputs.' }
+          $Headers = @{Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream'}
+          $Uri = "https://api.github.com/repos/nielsver/voortly-ride-downloads/releases/assets/$env:ASSET_ID"
+          $Setup = Join-Path $env:RUNNER_TEMP 'VoortlyRide-Setup.exe'
+          Invoke-WebRequest -Headers $Headers -Uri $Uri -OutFile $Setup
+          if ((Get-FileHash $Setup).Hash -ne $env:EXPECTED_SHA256) { throw 'Download hash mismatch.' }
+          Write-Host "Verified SHA-256 $env:EXPECTED_SHA256"
+      - name: Install, open twice, upgrade and remove while preserving rider data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows' -or
+              $env:GITHUB_REPOSITORY -cne 'nielsver/voortly-ride-downloads' -or !$env:RUNNER_TEMP) {
+            throw 'Requires a fresh hosted Windows runner for the downloads project.'
+          }
+          $Setup = Join-Path $env:RUNNER_TEMP 'VoortlyRide-Setup.exe'
+          if ((Get-FileHash $Setup).Hash -ne $env:EXPECTED_SHA256) { throw 'Installer identity changed.' }
+          $Destination = Join-Path $env:RUNNER_TEMP ('Voortly Ride ' + [guid]::NewGuid().ToString('N'))
+          $Library = Join-Path $env:APPDATA 'com.nielsver\Tacx Desktop'
+          $Device = Join-Path $Library 'accounts\ride-device.bin'
+          $Receipt = Join-Path $env:LOCALAPPDATA 'Voortly\Ride\uninstall.v1'
+          $Registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{A7C3E9F1-4B2D-4E8A-9C1F-6D5E8A2B3C4D}_is1'
+          $Launch = Join-Path $Destination 'tacx_desktop.exe'
+          foreach ($Path in @($Destination, $Library, $Receipt, $Registration)) {
+            if (Test-Path -LiteralPath $Path) { throw 'Ride data found before setup.' }
+          }
+          $Examples = @('activities.sqlite3','accounts\activities.sqlite3','accounts\riders\example\media\keep.txt')
+          $Marker = [guid]::NewGuid().ToString('N')
+          $Diagnostics = Join-Path $Library 'diagnostics'
+          $Log = Join-Path $Diagnostics 'app.log'
+          foreach ($Example in $Examples) {
+            $File = Join-Path $Library $Example
+            [void][IO.Directory]::CreateDirectory((Split-Path -Parent $File))
+            [IO.File]::WriteAllText($File, $Marker)
+          }
+          [void][IO.Directory]::CreateDirectory($Diagnostics)
+          [IO.File]::WriteAllText((Join-Path $Diagnostics 'enabled'), [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds().ToString())
+          function Assert-LocalData {
+            foreach ($Example in $Examples) {
+              if ([IO.File]::ReadAllText((Join-Path $Library $Example)) -cne $Marker) { throw 'Local data changed.' }
+            }
+            if ((Test-Path -LiteralPath $Device) -or (Test-Path -LiteralPath $Receipt)) { throw 'Unexpected account or receipt.' }
+          }
+          function Invoke-Installer([string]$File, [string[]]$Options) {
+            $Job = Start-Process -FilePath $File -ArgumentList $Options -WindowStyle Hidden -PassThru
+            if (!$Job.WaitForExit(150000) -or $Job.ExitCode -ne 0) { throw 'Installer operation failed.' }
+          }
+          $Runtime = @('concrt140','msvcp140','msvcp140_1','msvcp140_2','msvcp140_atomic_wait','msvcp140_codecvt_ids','vccorlib140','vcruntime140','vcruntime140_1','vcruntime140_threads')
+          foreach ($Pass in 1,2) {
+            Invoke-Installer $Setup @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER','/NOICONS',('/DIR="' + $Destination + '"'))
+            $InstalledAt = (Get-ItemPropertyValue -LiteralPath $Registration -Name InstallLocation).TrimEnd('\')
+            if ($InstalledAt -ine $Destination) { throw 'Wrong registered path.' }
+            foreach ($File in @('tacx_desktop_core.dll','flutter_windows.dll','voortly-ride.install','VC-RUNTIME.txt','data\app.so','data\flutter_assets\assets\home\ride-ventoux.webp')) {
+              if (!(Test-Path -LiteralPath (Join-Path $Destination $File) -PathType Leaf)) { throw "Missing $File" }
+            }
+            if (Test-Path -LiteralPath (Join-Path $Destination 'UnrealLive')) { throw 'Unexpected second renderer.' }
+            foreach ($Name in $Runtime) {
+              $Signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $Destination "$Name.dll")
+              if ($Signature.Status -ne 'Valid' -or $Signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation(,|$)') { throw "Invalid runtime $Name" }
+            }
+            $Process = Start-Process -FilePath $Launch -WorkingDirectory $Destination -WindowStyle Hidden -PassThru
+            try {
+              $Timer = [Diagnostics.Stopwatch]::StartNew()
+              do {
+                Start-Sleep -Milliseconds 450
+                if ($Process.HasExited -or $Timer.Elapsed.TotalSeconds -gt 75) { throw 'Could not open sign-in.' }
+                $Events = if (Test-Path -LiteralPath $Log) { Get-Content -LiteralPath $Log } else { @() }
+                if ($Events -match ' (StartupFailed|FlutterError|UnhandledError|LibraryReady|LibraryUnavailable|TrainerConnecting|TrainerConnected)$') {
+                  throw 'Startup error or unexpected access before sign-in.'
+                }
+              } while (@($Events | Where-Object { $_ -match ' SignInReady$' }).Count -lt $Pass)
+              Assert-LocalData
+              Write-Output "Pass $Pass rendered sign-in and preserved local examples."
+            } finally {
+              if (!$Process.HasExited) {
+                [void]$Process.CloseMainWindow()
+                if (!$Process.WaitForExit(6000)) {
+                  if ($Process.Path -ine $Launch) { throw 'Unexpected application path.' }
+                  Stop-Process -InputObject $Process -Force
+                  $Process.WaitForExit()
+                }
+              }
+            }
+          }
+          $Removal = @(Get-ChildItem -LiteralPath $Destination -File -Filter 'unins*.exe')
+          if ($Removal.Count -ne 1) { throw 'Expected a single uninstaller after upgrade.' }
+          [IO.File]::WriteAllText($Device, $Marker)
+          $Trace = Join-Path $env:RUNNER_TEMP 'remove.log'
+          Invoke-Installer $Removal[0].FullName @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/LOG="' + $Trace + '"'))
+          $Timer = [Diagnostics.Stopwatch]::StartNew()
+          do {
+            Start-Sleep -Milliseconds 250
+            if ($Timer.Elapsed.TotalSeconds -gt 50) { throw 'Removal timed out.' }
+          } until ((Test-Path -LiteralPath $Trace) -and (Select-String -LiteralPath $Trace -SimpleMatch -Quiet 'Voortly Ride uninstall reached usDone.'))
+          if (!(Select-String -LiteralPath $Trace -SimpleMatch -Quiet 'Verified the current user owns this Ride installation.')) { throw 'Wrong removal scope.' }
+          if ((Test-Path -LiteralPath $Registration) -or (Test-Path -LiteralPath $Launch)) { throw 'Removal incomplete.' }
+          Assert-LocalData
+          Write-Output 'Clean installation, in-place upgrade, two launches, removal and data preservation passed.'
