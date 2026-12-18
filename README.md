@@ -1,25 +1,34 @@
 # Voortly Ride
 
-Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows x64. Choose **Try a ride** to test a sprint or climb offline with simulated power. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
+Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows x64. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
 
 [See the courses and get the Windows installer](https://voortly.com/ride)
+
+## Try a ride
+
+Open **Try a ride** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's glass Oceanarium or ride up Volcano's Lava Tube. Use the up and down arrow keys to change power and press **C** to switch cameras. These four demos work offline without an account or trainer. Demo times stay out of your history and the standings.
 
 ## Before you install
 
 This is an **unsigned preview**. Windows may show “Unknown publisher”. Check the filename and SHA-256 against the version on the Ride page before opening the installer. To calculate the hash in PowerShell, open your Downloads folder in Terminal and run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.5.0.exe
+Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.6.0.exe
 ```
 
 If the values differ, stop and download a fresh copy from the Ride page. Keep Windows security protections enabled.
 
-## First ride
+## Ride with a trainer
 
 1. Open Voortly Ride and choose **Link this computer**. Sign in on [voortly.com/ride/connect](https://voortly.com/ride/connect) and enter the code shown in your own app.
 2. Check your rider profile. Wake your trainer, close other apps using it and select **Scan**. Choose your trainer, review what Ride will record and choose **Agree and connect**. Trainer heart rate is off by default.
 3. Pick a course, race or workout. Check power and cadence before setting off.
-4. Look for orange climb arches or mint sprint arches. Press **B** in a regular 3D ride to compare your personal times and public results. Joining the [standings](https://voortly.com/ride/standings) is optional.
+4. Pass the blue arch to start a timed lap. Orange arches mark climbs and mint arches mark sprints. Each section has its own timer, so you can target a single effort or race the whole circuit.
+5. Press **B** in a regular 3D ride to compare your personal times, today's results (UTC) and all-time leaders. Public sharing is optional. [Choose a nickname](https://voortly.com/ride/me?tab=standings) and decide which times to publish.
+
+Explore the [six efforts on Volcano Ride](https://voortly.com/ride/standings?segment=lap-vesper-v1) or [five on Lagoon 15](https://voortly.com/ride/standings?segment=lap-lagoon-v1).
+
+## Update a direct download
 
 From version 0.4.0, choose **Check for updates** at sign-in or in your Ride account. Download the installer from the Ride page and choose **Verify installer** to check the file locally. Save your ride, close the app and run the verified installer over your current installation. Local ride history stays on your computer. Each person on a shared device should sign in with their own account.
 
