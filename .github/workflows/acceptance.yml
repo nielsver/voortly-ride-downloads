@@ -11,6 +11,18 @@ on:
         description: SHA-256 from the verified release build
         required: true
         type: string
+      version:
+        description: Expected installed version, e.g. 0.4.0
+        required: true
+        type: string
+      previous_asset:
+        description: Optional previous Setup asset ID to test an upgrade
+        required: false
+        type: string
+      previous_sha256:
+        description: SHA-256 required when providing a previous installer
+        required: false
+        type: string
 
 permissions: {}
 
@@ -29,25 +41,36 @@ jobs:
     timeout-minutes: 12
     env:
       EXPECTED_SHA256: ${{ inputs.sha256 }}
+      EXPECTED_VERSION: ${{ inputs.version }}
+      PREVIOUS_SHA256: ${{ inputs.previous_sha256 }}
     steps:
       - name: Fetch this project's Windows asset and check its identity
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           ASSET_ID: ${{ inputs.asset }}
+          PREVIOUS_ASSET: ${{ inputs.previous_asset }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:ASSET_ID -cnotmatch '^[1-9][0-9]{0,18}$' -or $env:EXPECTED_SHA256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid release inputs.' }
-          $Headers = @{Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream'}
-          $Uri = "https://api.github.com/repos/nielsver/voortly-ride-downloads/releases/assets/$env:ASSET_ID"
-          $Setup = Join-Path $env:RUNNER_TEMP 'VoortlyRide-Setup.exe'
-          try {
-            Invoke-WebRequest -Headers $Headers -Uri $Uri -OutFile $Setup -ErrorAction Stop
-          } catch {
-            throw "Could not download the release asset (HTTP $([int]$_.Exception.Response.StatusCode))."
+          function Get-RideInstaller([string]$Asset, [string]$Digest, [string]$Name) {
+            if ($Asset -cnotmatch '\A[1-9][0-9]{0,18}\z' -or $Digest -cnotmatch '\A[a-f0-9]{64}\z') { throw 'Invalid release inputs.' }
+            $Headers = @{Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream'}
+            $Uri = "https://api.github.com/repos/nielsver/voortly-ride-downloads/releases/assets/$Asset"
+            $Setup = Join-Path $env:RUNNER_TEMP $Name
+            try {
+              Invoke-WebRequest -Headers $Headers -Uri $Uri -OutFile $Setup -ErrorAction Stop
+            } catch {
+              throw "Could not download the release asset (HTTP $([int]$_.Exception.Response.StatusCode))."
+            }
+            if ((Get-FileHash $Setup).Hash -ne $Digest) { throw 'Download hash mismatch.' }
+            Write-Host "Verified SHA-256 $Digest"
           }
-          if ((Get-FileHash $Setup).Hash -ne $env:EXPECTED_SHA256) { throw 'Download hash mismatch.' }
-          Write-Host "Verified SHA-256 $env:EXPECTED_SHA256"
+          if ($env:EXPECTED_VERSION -cnotmatch '\A[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z') { throw 'Invalid expected version.' }
+          if ($env:PREVIOUS_ASSET -or $env:PREVIOUS_SHA256) {
+            if ($env:PREVIOUS_ASSET -eq $env:ASSET_ID -or $env:PREVIOUS_SHA256 -eq $env:EXPECTED_SHA256) { throw 'Use an older build or omit both previous inputs.' }
+            Get-RideInstaller $env:PREVIOUS_ASSET $env:PREVIOUS_SHA256 'VoortlyRide-Previous.exe'
+          }
+          Get-RideInstaller $env:ASSET_ID $env:EXPECTED_SHA256 'VoortlyRide-Setup.exe'
       - name: Install, open twice, upgrade and remove while preserving rider data
         shell: pwsh
         run: |
@@ -91,7 +114,23 @@ jobs:
           }
           $Runtime = @('concrt140','msvcp140','msvcp140_1','msvcp140_2','msvcp140_atomic_wait','msvcp140_codecvt_ids','vccorlib140','vcruntime140','vcruntime140_1','vcruntime140_threads')
           foreach ($Pass in 1,2) {
-            Invoke-Installer $Setup @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER','/NOICONS',('/DIR="' + $Destination + '"'))
+            $Previous = $Pass -eq 1 -and $env:PREVIOUS_SHA256
+            $InputFile = if ($Previous) { Join-Path $env:RUNNER_TEMP 'VoortlyRide-Previous.exe' } else { $Setup }
+            $Expected = if ($Previous) { $env:PREVIOUS_SHA256 } else { $env:EXPECTED_SHA256 }
+            if ((Get-FileHash -LiteralPath $InputFile).Hash -ne $Expected) { throw 'Installer changed.' }
+            if ($Pass -eq 2) { [IO.File]::WriteAllText($Device, $Marker) }
+            Invoke-Installer $InputFile @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER','/NOICONS',('/DIR="' + $Destination + '"'))
+            if ($Pass -eq 2) {
+              if ([IO.File]::ReadAllText($Device) -cne $Marker) { throw 'Saved login changed during upgrade.' }
+              Remove-Item -LiteralPath $Device
+            }
+            $Version = Get-ItemPropertyValue -LiteralPath $Registration -Name DisplayVersion
+            $AppVersion = ((Get-Item -LiteralPath $Launch).VersionInfo.ProductVersion -split '\+')[0]
+            if ($Version -cne $AppVersion) { throw 'Registered and running versions differ.' }
+            if ($Previous) {
+              if ([version]$Version -ge [version]$env:EXPECTED_VERSION) { throw 'Expected an older installed build.' }
+            } elseif ($Version -cne $env:EXPECTED_VERSION) { throw 'Wrong installed release.' }
+            Write-Output "Pass $Pass installed version $Version."
             $InstalledAt = (Get-ItemPropertyValue -LiteralPath $Registration -Name InstallLocation).TrimEnd('\')
             if ($InstalledAt -ine $Destination) { throw 'Wrong registered path.' }
             foreach ($File in @('tacx_desktop_core.dll','flutter_windows.dll','voortly-ride.install','VC-RUNTIME.txt','data\app.so','data\flutter_assets\assets\home\ride-ventoux.webp')) {
