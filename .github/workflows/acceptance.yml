@@ -12,12 +12,19 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   verify:
-    if: github.repository == 'nielsver/voortly-ride-downloads' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: >-
+      github.repository == 'nielsver/voortly-ride-downloads' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    # GitHub hides draft assets from read-only tokens. No checkout, third-party
+    # actions or uploaded artifacts. Only the download step receives the token.
+    permissions:
+      contents: write
     runs-on: windows-latest
     timeout-minutes: 12
     env:
@@ -34,13 +41,18 @@ jobs:
           $Headers = @{Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream'}
           $Uri = "https://api.github.com/repos/nielsver/voortly-ride-downloads/releases/assets/$env:ASSET_ID"
           $Setup = Join-Path $env:RUNNER_TEMP 'VoortlyRide-Setup.exe'
-          Invoke-WebRequest -Headers $Headers -Uri $Uri -OutFile $Setup
+          try {
+            Invoke-WebRequest -Headers $Headers -Uri $Uri -OutFile $Setup -ErrorAction Stop
+          } catch {
+            throw "Could not download the release asset (HTTP $([int]$_.Exception.Response.StatusCode))."
+          }
           if ((Get-FileHash $Setup).Hash -ne $env:EXPECTED_SHA256) { throw 'Download hash mismatch.' }
           Write-Host "Verified SHA-256 $env:EXPECTED_SHA256"
       - name: Install, open twice, upgrade and remove while preserving rider data
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Unexpected token in the installation step.' }
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows' -or
               $env:GITHUB_REPOSITORY -cne 'nielsver/voortly-ride-downloads' -or !$env:RUNNER_TEMP) {
             throw 'Requires a fresh hosted Windows runner for the downloads project.'
