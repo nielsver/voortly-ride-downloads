@@ -10,7 +10,7 @@ Choose **Start demo** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's 
 
 ## Linux x64
 
-On Garuda or Arch, download the **AppImage**, allow it to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.8.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
+On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.8.0-1), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.8.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
 
 The Flatpak stores ride data separately and asks you to sign in each session. Choose the AppImage if you need saved logins or Strava. Install updates manually using the same format to keep your history together.
 
