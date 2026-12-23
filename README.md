@@ -1,14 +1,20 @@
 # Voortly Ride
 
-Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows x64. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
+Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows and Linux x64. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
 
-[See the courses and get the Windows installer](https://voortly.com/ride)
+[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.8.0)
 
 ## Try a ride
 
 Choose **Start demo** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's glass Oceanarium or ride up Volcano's Lava Tube. Use the up and down arrow keys to change power and press **C** to switch cameras. These four demos work offline without an account or trainer. Demo times stay out of your history and the standings.
 
-## Before you install
+## Linux x64
+
+On Garuda or Arch, download the **AppImage**, allow it to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.8.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
+
+The Flatpak stores ride data separately and asks you to sign in each session. Choose the AppImage if you need saved logins or Strava. Install updates manually using the same format to keep your history together.
+
+## Windows x64
 
 For a first installation, we recommend the [Microsoft Store](https://apps.microsoft.com/detail/9NMMPKPD4XGK). When updating, keep using the edition you installed to retain your local history.
 
@@ -30,7 +36,7 @@ If the values differ, stop and download a fresh copy from the Ride page. Keep Wi
 
 Explore the [six efforts on Volcano Ride](https://voortly.com/ride/standings?segment=lap-vesper-v1) or [five on Lagoon 15](https://voortly.com/ride/standings?segment=lap-lagoon-v1).
 
-## Update a direct download
+## Update a direct Windows download
 
 From version 0.4.0, choose **Check for updates** at sign-in or in your Ride account. Download the installer from the Ride page and choose **Verify installer** to check the file locally. Save your ride, close the app and run the verified installer over your current installation. Local ride history stays on your computer. Each person on a shared device should sign in with their own account.
 
@@ -38,4 +44,4 @@ From version 0.4.0, choose **Check for updates** at sign-in or in your Ride acco
 
 Send feedback privately from [My Ride](https://voortly.com/ride/me?tab=feedback) or see [Ride support](https://voortly.com/ride/help). Leave out medical data, passwords, account codes and private routes.
 
-This repository contains the Windows distribution and installer checks. Only the versioned Setup executable installs Ride. GitHub’s automatically generated source archives contain the distribution files.
+Choose the file for your operating system under **Assets**. GitHub’s automatic source archives only contain the distribution repository.
