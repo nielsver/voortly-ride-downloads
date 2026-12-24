@@ -2,15 +2,19 @@
 
 Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows and Linux x64. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
 
-[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.10.0)
+[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.11.0)
 
 ## Try a ride
 
 Choose **Start demo** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's glass Oceanarium or ride up Volcano's Lava Tube. Use the up and down arrow keys to change power and press **C** to switch cameras. These four demos work offline without an account or trainer. Demo times stay out of your history and the standings.
 
+## Choose a route
+
+Open [the Tourmalet](https://voortly.com/ride?route=tourmalet#routes) or choose any of the fifteen courses on the website. Copy the route link and paste it into the search field in **Choose ride → Browse routes**. Ride 0.11 finds the course offline. Use **Preview descent** on a built-in climb to check the full distance, then decide at the summit whether to ride back down.
+
 ## Linux x64
 
-On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.10.0), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.10.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
+On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.11.0), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.11.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
 
 For software catalogs, the [stable AppImage URL](https://voortly.com/ride/download/Voortly_Ride-x86_64.AppImage) redirects to the current verified Linux build in this repository. Individual release files keep their versioned URLs.
 
@@ -23,7 +27,7 @@ For a first installation, we recommend the [Microsoft Store](https://apps.micros
 The standalone EXE is an **unsigned preview**. Windows may show “Unknown publisher”. Check the filename and SHA-256 against the version on the Ride page before opening the installer. To calculate the hash in PowerShell, open your Downloads folder in Terminal and run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.10.0.exe
+Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.11.0.exe
 ```
 
 If the values differ, stop and download a fresh copy from the Ride page. Keep Windows security protections enabled.
@@ -32,13 +36,13 @@ If the values differ, stop and download a fresh copy from the Ride page. Keep Wi
 
 1. Open Voortly Ride and choose **Sign in** or **Create free account**. Use **Send email code** and enter the six digits in Ride. Check your name and choose **Continue to trainer**. Leave **Remember me** off on a shared computer. If you choose **Continue in browser**, enter the ten characters shown in your own app at [voortly.com/ride/connect](https://voortly.com/ride/connect) and approve the connection.
 2. Check your rider profile. Wake your trainer, close other apps using it and select **Scan**. Choose your trainer, review what Ride will record and choose **Agree and connect**. Trainer heart rate is off by default.
-3. Check power and cadence, then pick a course, race, workout or **Data only**. For a route on your computer, use **GPX · Data only** to check the profile before you start. Enable **Save route map** to keep the ridden track in compatible exports.
+3. Check power and cadence, then pick a course, race, workout or **Data only**. For a route on your computer, use **GPX · Data only** to check the profile before you start. Enable **Save route map** before the ride to keep the ridden track in compatible exports. Ride 0.11 retains your distance and climbing totals even if you leave the map off.
 4. Pass the blue arch to start a timed lap. Orange arches mark climbs and mint arches mark sprints. Each section has its own timer, so you can target a single effort or race the whole circuit.
 5. Press **B** in a regular 3D ride to compare your personal times, today's results (UTC) and all-time leaders. Public sharing is optional. [Choose a nickname](https://voortly.com/ride/me?tab=standings) and decide which times to publish.
 
 Explore the [six efforts on Volcano Ride](https://voortly.com/ride/standings?segment=lap-vesper-v1) or [five on Lagoon 15](https://voortly.com/ride/standings?segment=lap-lagoon-v1).
 
-For an optional heart rate source or compatible Click, open **Optional devices** below the trainer. The Cog is a sprocket. Pair the Click under **Shifter**, test its buttons and select **Enable Click** on a free ride with simulated gradient. Button support depends on firmware. **J** and **K** also shift virtual gears when enabled.
+For an optional heart rate source or compatible Click, open **Optional devices** below the trainer. The Cog is a sprocket. Pair the Click under **Shifter**, test its buttons and select **Enable Click** on a free ride with simulated gradient. Button support depends on firmware. Without a Click, enable **Virtual gears** on a compatible trainer. In Focus and Data only, use **J** for an easier gear and **K** for a harder one. The on-screen buttons work too.
 
 ## Update a direct Windows download
 
