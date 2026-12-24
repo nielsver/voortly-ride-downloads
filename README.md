@@ -2,7 +2,7 @@
 
 Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows and Linux x64, with a universal preview for Mac. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
 
-[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.12.0) · [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.12.0)
+[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.13.0) · [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.13.0)
 
 ## Try a ride
 
@@ -12,22 +12,24 @@ Choose **Start demo** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's 
 
 Open [the Tourmalet](https://voortly.com/ride?route=tourmalet#routes) or choose any of the 20 courses on the website. Copy the route link and paste it into the search field in **Choose ride → Browse routes**. Ride finds the course offline. Use **Preview descent** on a built-in climb to check the full distance, then decide at the summit whether to ride back down.
 
+On the Stelvio, Alpe d’Huez and Tourmalet, the mountain skyline now shows ridges and snowfields based on Copernicus DEM GLO-30 elevation data. The road follows the same profile on the climb and the descent.
+
 ## Linux x64
 
-On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.12.0), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.12.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
+On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.13.0), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.13.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
 
 For software catalogs, the [stable AppImage URL](https://voortly.com/ride/download/Voortly_Ride-x86_64.AppImage) redirects to the current verified Linux build in this repository. Individual release files keep their versioned URLs.
 
-The Flatpak stores ride data separately and asks you to sign in each session. Choose the AppImage if you need saved logins or Strava. Install updates manually using the same format to keep your history together.
+The Flatpak stores ride data separately and asks you to sign in each session. For saved logins or direct Strava uploads, choose the AppImage with `secret-tool` and an unlocked keyring. On Flatpak, you can export FIT and upload the file yourself. Install updates manually using the same format to keep your history together.
 
 ## Mac preview
 
-Download the [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.12.0) for **macOS 13 or later**. The same ZIP runs on Apple Silicon and Intel. It has an ad-hoc signature. Apple has not notarized the app, so macOS may block it. Keep security protections enabled.
+Download the [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.13.0) for **macOS 13 or later**. The same ZIP runs on Apple Silicon and Intel. It has an ad-hoc signature. Apple has not notarized the app, so macOS may block it. Keep security protections enabled.
 
 Save the ZIP and its matching `.sha256` file together. In Terminal, open the download folder and run
 
 ```sh
-shasum -a 256 -c VoortlyRide-0.12.0-macos-universal.zip.sha256
+shasum -a 256 -c VoortlyRide-0.13.0-macos-universal.zip.sha256
 ```
 
 Look for **OK** before you open the ZIP. Move **Voortly Ride** to Applications. Try a simulated ride first. Allow Bluetooth access when you want to connect a trainer. When you export FIT, TCX or a ride folder, choose the destination in the Mac file picker. Real trainer testing on a rider's Mac is pending.
@@ -39,7 +41,7 @@ For a first installation, we recommend the [Microsoft Store](https://apps.micros
 The standalone EXE is an **unsigned preview**. Windows may show “Unknown publisher”. Check the filename and SHA-256 against the version on the Ride page before opening the installer. To calculate the hash in PowerShell, open your Downloads folder in Terminal and run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.12.0.exe
+Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.13.0.exe
 ```
 
 If the values differ, stop and download a fresh copy from the Ride page. Keep Windows security protections enabled.
@@ -54,7 +56,13 @@ If the values differ, stop and download a fresh copy from the Ride page. Keep Wi
 
 Explore the [six efforts on Volcano Ride](https://voortly.com/ride/standings?segment=lap-vesper-v1) or [five on Lagoon 15](https://voortly.com/ride/standings?segment=lap-lagoon-v1).
 
-For an optional heart rate source or compatible Click, open **Optional devices** below the trainer. The Cog is a sprocket. Pair the Click under **Shifter**, test its buttons and select **Enable Click** on a free ride with simulated gradient. Button support depends on firmware. Without a Click, enable **Virtual gears** on a compatible trainer. In Focus and Data only, use **J** for an easier gear and **K** for a harder one. The on-screen buttons work too.
+For an optional heart rate source or compatible Click, open **Optional devices** below the trainer. The Cog is a sprocket. Pair the Click under **Shifter**, test its buttons and select **Enable Click** on a free ride with simulated gradient. Button support depends on firmware. Without a Click, enable **Virtual gears** on a compatible trainer. In Focus and Data only, use **J** for an easier gear and **K** for a harder one. The on-screen buttons work too. Tap the gear number to switch virtual shifting off.
+
+## If the connection drops
+
+- **Trainer**. Pedal to wake it and close other trainer apps. Wait for automatic reconnect. If **Reconnect · R** appears during a ride, select it or press **R**. If the dashboard asks you to check your previous setting, reopen **Trainer** and reapply it.
+- **Click**. If you lose just the Click while shifting, Ride returns to gear 6. Keep riding with **J** and **K** or the on-screen controls.
+- **Saved rides**. A long disconnection during a free ride may result in separate recordings. Check the start times in **My rides** and save each part you want. If automatic saving fails, use **Save FIT** or **Save TCX** before closing Ride.
 
 ## Update a direct Windows download
 
