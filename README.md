@@ -2,21 +2,31 @@
 
 Ride through a 3D world, take on up to 23 computer riders or follow a structured workout. Voortly Ride is free on Windows and Linux x64, with a universal preview for Mac. To ride with your own power, link a free Voortly account and connect a compatible Bluetooth FTMS or Tacx smart trainer.
 
-[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.13.0) · [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.13.0)
+[Windows installer and courses](https://voortly.com/ride) · [Linux downloads and instructions](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.14.0) · [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.14.0)
 
 ## Try a ride
 
-Choose **Start demo** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's glass Oceanarium or ride up Volcano's Lava Tube. Use the up and down arrow keys to change power and press **C** to switch cameras. These four demos work offline without an account or trainer. Demo times stay out of your history and the standings.
+Choose **Start demo** to sprint on Vela Dash, climb Pine Rise, explore Lagoon's glass Oceanarium or ride up Volcano's Lava Tube. Use the up and down arrow keys to change power and press **C** to switch cameras. These four demos work offline without an account or trainer. When **Finished** appears, press **N** to keep riding. Your finish time stays on screen. Demo rides stay out of your history and the standings.
 
 ## Choose a route
 
-Open [the Tourmalet](https://voortly.com/ride?route=tourmalet#routes) or choose any of the 20 courses on the website. Copy the route link and paste it into the search field in **Choose ride → Browse routes**. Ride finds the course offline. Use **Preview descent** on a built-in climb to check the full distance, then decide at the summit whether to ride back down.
+Open [the Tourmalet](https://voortly.com/ride?route=tourmalet#routes) or choose any of the 20 courses on the website. Copy the route link and paste it into the search field in **Choose ride → Browse routes**. Ride finds the course offline. Use **Preview descent** on a built-in climb to check the road back down.
+
+## Keep riding
+
+Press **N** to choose what happens at the line. A circuit starts the next lap. After a full built-in climb, you ride back down and continue on the flat. **Finish → Finish & review** ends the recording. The Dashboard icon leaves the route and keeps the recording open.
+
+- **Explore Valdora** gives you a choice at junctions. Use **←** and **→** for the outside roads, **↑** for the middle of three, or click a destination. Already on a Valdora circuit? Choose **N → Explore from here**. [Practise the turns at Linden Cross](https://voortly.com/ride/help#turns) from your browser.
+- **GPX · Data only** opens your full route. Choose **Save route map** before you start if you want GPS in FIT and TCX. If the start and end meet at the same position and elevation without a U-turn, **N → Another lap** adds one forward lap to the same recording. Switching to a flat cooldown or unrelated route ends the GPS track for that ride.
+- **Valdora Cup** ends at the line. After a stage, **Ride on · Separate ride** starts a free ride with its own recording.
+
+## Mountain scenery
 
 On the Stelvio, Alpe d’Huez and Tourmalet, the mountain skyline now shows ridges and snowfields based on Copernicus DEM GLO-30 elevation data. The road follows the same profile on the climb and the descent.
 
 ## Linux x64
 
-On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.13.0), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.13.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
+On Garuda or Arch, download the [AppImage and its checksums](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.14.0), allow the AppImage to run as a program and open it. On Ubuntu 24.04 you can also use the **.deb** package. The [Linux release](https://github.com/nielsver/voortly-ride-downloads/releases/tag/linux-v0.14.0) includes SHA-256 checksums, a tar archive and a standalone **Flatpak**.
 
 For software catalogs, the [stable AppImage URL](https://voortly.com/ride/download/Voortly_Ride-x86_64.AppImage) redirects to the current verified Linux build in this repository. Individual release files keep their versioned URLs.
 
@@ -24,12 +34,12 @@ The Flatpak stores ride data separately and asks you to sign in each session. Fo
 
 ## Mac preview
 
-Download the [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.13.0) for **macOS 13 or later**. The same ZIP runs on Apple Silicon and Intel. It has an ad-hoc signature. Apple has not notarized the app, so macOS may block it. Keep security protections enabled.
+Download the [Mac preview](https://github.com/nielsver/voortly-ride-downloads/releases/tag/macos-v0.14.0) for **macOS 13 or later**. The same ZIP runs on Apple Silicon and Intel. It has an ad-hoc signature. Apple has not notarized the app, so macOS may block it. Keep security protections enabled.
 
 Save the ZIP and its matching `.sha256` file together. In Terminal, open the download folder and run
 
 ```sh
-shasum -a 256 -c VoortlyRide-0.13.0-macos-universal.zip.sha256
+shasum -a 256 -c VoortlyRide-0.14.0-macos-universal.zip.sha256
 ```
 
 Look for **OK** before you open the ZIP. Move **Voortly Ride** to Applications. Try a simulated ride first. Allow Bluetooth access when you want to connect a trainer. When you export FIT, TCX or a ride folder, choose the destination in the Mac file picker. Real trainer testing on a rider's Mac is pending.
@@ -41,7 +51,7 @@ For a first installation, we recommend the [Microsoft Store](https://apps.micros
 The standalone EXE is an **unsigned preview**. Windows may show “Unknown publisher”. Check the filename and SHA-256 against the version on the Ride page before opening the installer. To calculate the hash in PowerShell, open your Downloads folder in Terminal and run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.13.0.exe
+Get-FileHash -Algorithm SHA256 .\VoortlyRide-Setup-0.14.0.exe
 ```
 
 If the values differ, stop and download a fresh copy from the Ride page. Keep Windows security protections enabled.
